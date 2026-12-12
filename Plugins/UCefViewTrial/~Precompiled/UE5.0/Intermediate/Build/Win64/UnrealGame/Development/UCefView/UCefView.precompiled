@@ -1,0 +1,7 @@
+{
+	"OutputFiles": [
+		"Module.UCefView.cpp.obj",
+		"Module.UCefView.gen.cpp.obj",
+		"CefOsrBulkData_macOS.mm.obj"
+	]
+}

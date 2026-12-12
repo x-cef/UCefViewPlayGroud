@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transparent Page</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: transparent;
+        }
+
+        .top-buttons {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 15px;
+            height: 100vh;
+            padding-top: 16px;
+            border: 2px solid #ff3b30;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: #007acc;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #005a9e;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 1000;
+        }
+
+        .modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            min-height: 300px;
+            background: #2d2d2d;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            background: #1e1e1e;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+            user-select: none;
+        }
+
+        .modal-title {
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: #ff5f56;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease;
+        }
+
+        .close-btn:hover {
+            background: #ff3b30;
+        }
+
+        .modal-content {
+            padding: 20px;
+            color: white;
+            line-height: 1.6;
+        }
+
+        .dragging {
+            user-select: none;
+        }
+
+        /* Transparent input passthrough test: opaque targets far from the origin,
+           where an unscaled hit test drifts the most. */
+        .pt-target {
+            position: fixed;
+            width: 160px;
+            height: 90px;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        #pt-tr { right: 24px; top: 72px; background: #3366cc; }
+        #pt-bl { left: 24px; bottom: 24px; background: #339933; }
+        #pt-br { right: 24px; bottom: 24px; background: #cc3333; }
+
+        .pt-panel {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%);
+            width: 420px;
+            padding: 8px 12px;
+            background: rgba(45, 45, 45, 0.95);
+            color: white;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .pt-panel select { margin: 4px 0; font-size: 13px; }
+
+        #pt-log {
+            font-family: Consolas, monospace;
+            white-space: pre;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="top-buttons">
+        <button class="btn" onclick="openModal('settingsModal')">Settings</button>
+        <button class="btn" onclick="openModal('aboutModal')">About</button>
+    </div>
+
+    <!-- Transparent input passthrough test (requires bEnableTransparentInputPassthrough) -->
+    <div class="pt-target" id="pt-tr">top-right</div>
+    <div class="pt-target" id="pt-bl">bottom-left</div>
+    <div class="pt-target" id="pt-br">bottom-right</div>
+    <div class="pt-panel">
+        <b>Passthrough test</b>: clicks inside colored boxes (incl. their bottom-right corners) are logged here;
+        clicks just outside them must go to the game. Also try the dropdown options (popup).<br>
+        <select id="pt-select">
+            <option>option 1</option><option>option 2</option><option>option 3</option><option>option 4</option>
+            <option>option 5</option><option>option 6</option><option>option 7</option><option>option 8</option>
+        </select>
+        <div id="pt-log">(no clicks yet)</div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal" id="settingsWindow">
+            <div class="modal-header" onmousedown="startDrag(event, 'settingsWindow')">
+                <div class="modal-title">Settings</div>
+                <button class="close-btn" onclick="closeModal('settingsModal')">&times;</button>
+            </div>
+            <div class="modal-content">
+                <h3>Settings Options</h3>
+                <p>Here you can place various setting options and configuration content.</p>
+                <br>
+                <p>• Language Settings</p>
+                <p>• Theme Selection</p>
+                <p>• Notification Settings</p>
+                <p>• Privacy Options</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Modal -->
+    <div id="aboutModal" class="modal-overlay">
+        <div class="modal" id="aboutWindow">
+            <div class="modal-header" onmousedown="startDrag(event, 'aboutWindow')">
+                <div class="modal-title">About</div>
+                <button class="close-btn" onclick="closeModal('aboutModal')">&times;</button>
+            </div>
+            <div class="modal-content">
+                <h3>About This Application</h3>
+                <p>This is a simple HTML page example that demonstrates transparent background and draggable modal
+                    functionality.</p>
+                <br>
+                <p><strong>Version:</strong> 1.0.0</p>
+                <p><strong>Created:</strong> 2024</p>
+                <p><strong>Features:</strong></p>
+                <p>• Transparent background design</p>
+                <p>• Draggable modal windows</p>
+                <p>• Dark theme interface</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isDragging = false;
+        let currentModal = null;
+        let startX, startY, initialX, initialY;
+
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function startDrag(e, modalId) {
+            isDragging = true;
+            currentModal = document.getElementById(modalId);
+
+            const rect = currentModal.getBoundingClientRect();
+            startX = e.clientX;
+            startY = e.clientY;
+            initialX = rect.left;
+            initialY = rect.top;
+
+            document.body.classList.add('dragging');
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('mouseup', stopDrag);
+
+            e.preventDefault();
+        }
+
+        function drag(e) {
+            if (!isDragging || !currentModal) return;
+
+            const deltaX = e.clientX - startX;
+            const deltaY = e.clientY - startY;
+
+            const newX = initialX + deltaX;
+            const newY = initialY + deltaY;
+
+            // 限制窗口不超出屏幕边界
+            const maxX = window.innerWidth - currentModal.offsetWidth;
+            const maxY = window.innerHeight - currentModal.offsetHeight;
+
+            const clampedX = Math.max(0, Math.min(newX, maxX));
+            const clampedY = Math.max(0, Math.min(newY, maxY));
+
+            currentModal.style.left = clampedX + 'px';
+            currentModal.style.top = clampedY + 'px';
+            currentModal.style.transform = 'none';
+        }
+
+        function stopDrag() {
+            isDragging = false;
+            currentModal = null;
+            document.body.classList.remove('dragging');
+            document.removeEventListener('mousemove', drag);
+            document.removeEventListener('mouseup', stopDrag);
+        }
+
+        // 点击遮罩层关闭弹窗
+        document.addEventListener('click', function (e) {
+            if (e.target.classList.contains('modal-overlay')) {
+                e.target.style.display = 'none';
+            }
+        });
+
+        // Transparent input passthrough test
+        const ptLines = [];
+        function ptLog(msg) {
+            ptLines.unshift(new Date().toLocaleTimeString() + "  " + msg);
+            ptLines.length = Math.min(ptLines.length, 5);
+            document.getElementById('pt-log').textContent = ptLines.join("\n");
+            console.log("[passthrough-test] " + msg);
+        }
+        document.querySelectorAll('.pt-target').forEach(function (el) {
+            el.addEventListener('click', function (e) {
+                const r = el.getBoundingClientRect();
+                ptLog(el.id + ": hit at (" + Math.round(e.clientX - r.left) + ", " + Math.round(e.clientY - r.top) +
+                    ") of " + r.width + "x" + r.height);
+            });
+        });
+        document.getElementById('pt-select').addEventListener('change', function (e) {
+            ptLog("select: " + e.target.value);
+        });
+        // Reaches the page only if a click on a transparent area was not passed through.
+        document.addEventListener('click', function (e) {
+            const t = e.target;
+            if (t === document.body || t === document.documentElement || t.classList.contains('top-buttons'))
+                ptLog("UNEXPECTED: transparent area click reached page at (" + e.clientX + ", " + e.clientY + ")");
+        });
+
+        // ESC键关闭弹窗
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                const openModals = document.querySelectorAll('.modal-overlay[style*="block"]');
+                openModals.forEach(modal => {
+                    modal.style.display = 'none';
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

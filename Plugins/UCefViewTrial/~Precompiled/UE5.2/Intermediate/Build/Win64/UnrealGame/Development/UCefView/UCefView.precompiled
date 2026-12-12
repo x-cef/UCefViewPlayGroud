@@ -1,0 +1,8 @@
+{
+	"OutputFiles": [
+		"..\\..\\..\\x64\\UnrealGame\\Development\\UCefView\\Module.UCefView.1_of_3.cpp.obj",
+		"..\\..\\..\\x64\\UnrealGame\\Development\\UCefView\\Module.UCefView.2_of_3.cpp.obj",
+		"..\\..\\..\\x64\\UnrealGame\\Development\\UCefView\\Module.UCefView.3_of_3.cpp.obj",
+		"..\\..\\..\\x64\\UnrealGame\\Development\\UCefView\\CefOsrBulkData_macOS.mm.obj"
+	]
+}

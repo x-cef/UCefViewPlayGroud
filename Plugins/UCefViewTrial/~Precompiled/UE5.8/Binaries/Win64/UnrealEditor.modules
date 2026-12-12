@@ -1,0 +1,8 @@
+{
+	"BuildId": "55116800",
+	"Modules": 
+	{
+		"UCefView": "UnrealEditor-UCefView.dll",
+		"UCefViewEditor": "UnrealEditor-UCefViewEditor.dll"
+	}
+}
